@@ -3,19 +3,25 @@ import fs from 'fs';
 import * as cheerio from 'cheerio';
 
 // Import the finalData.json
-const data = JSON.parse(fs.readFileSync('./JsonMakeFiles/dataFilter.json', 'utf8'));
+const data = JSON.parse(
+  fs.readFileSync('./json/dataFilter.json', 'utf8')
+);
 
 // Crop category names mapping
-const cropCategories = JSON.parse(fs.readFileSync('./JsonMakeFiles/cropCategories.json', 'utf8'));
+const cropCategories = JSON.parse(
+  fs.readFileSync('./json/cropCategories.json', 'utf8')
+);
 
-const baseUrl = 'https://www.statistics.gov.lk/HIES/HIES2006_07Website/HighlandCrops.asp?getcode=Table&dC=27&dL=011112132122233132334142434445515253616271728182919299&P=1&E=1';
+const baseUrl =
+  'https://www.statistics.gov.lk/HIES/HIES2006_07Website/HighlandCrops.asp?getcode=Table&dC=27&dL=011112132122233132334142434445515253616271728182919299&P=1&E=1';
 
 async function fetchData() {
   const allTableData = [];
   const errorLog = [];
 
   // Loop through each crop category object in data.C
-  for (const cropCat of data.C) { // Assuming data.C is an array, so we iterate through it
+  for (const cropCat of data.C) {
+    // Assuming data.C is an array, so we iterate through it
     // Loop through each crop category number (1, 2, 3, etc.) and its year range (F, T)
     for (const [cropCatNumber, years] of Object.entries(cropCat)) {
       const url = `${baseUrl}&C=${cropCatNumber}&F=${years.F}&T=${years.T}`;
@@ -67,7 +73,9 @@ async function fetchData() {
                 let cropName = '';
                 let cropCategory = '';
 
-                for (const [category, crops] of Object.entries(cropCategories)) {
+                for (const [category, crops] of Object.entries(
+                  cropCategories
+                )) {
                   if (crops[cropCatNumber]) {
                     cropName = crops[cropCatNumber];
                     cropCategory = category;
@@ -82,7 +90,7 @@ async function fetchData() {
                   Crop: cropName,
                   Year: year,
                   Extent: extentYala,
-                  Production: productionYala
+                  Production: productionYala,
                 });
 
                 tableData.push({
@@ -92,7 +100,7 @@ async function fetchData() {
                   Crop: cropName,
                   Year: year,
                   Extent: extentMaha,
-                  Production: productionMaha
+                  Production: productionMaha,
                 });
 
                 tableData.push({
@@ -102,7 +110,7 @@ async function fetchData() {
                   Crop: cropName,
                   Year: year,
                   Extent: extentTotal,
-                  Production: productionTotal
+                  Production: productionTotal,
                 });
               }
             }
@@ -112,27 +120,33 @@ async function fetchData() {
         allTableData.push(...tableData);
         console.log(`Data for crop category ${cropCatNumber} saved.`);
       } catch (error) {
-        console.error(`Error fetching data for crop category ${cropCatNumber}:`, error);
+        console.error(
+          `Error fetching data for crop category ${cropCatNumber}:`,
+          error
+        );
         errorLog.push({
           cropCatNumber: cropCatNumber,
           url: url,
-          error: error.message
+          error: error.message,
         });
       }
     }
   }
 
   // Save all table data as a single JSON file
-  try{
+  try {
     // If the "data" directory does not exist, this will create it
     if (!fs.existsSync('./data')) {
       fs.mkdirSync('./data');
     }
-    fs.writeFileSync('./data/researchData.json', JSON.stringify(allTableData, null, 2));
+    fs.writeFileSync(
+      './data/researchData.json',
+      JSON.stringify(allTableData, null, 2)
+    );
     console.log('All data saved to researchData.json');
-  }catch(err){
+  } catch (err) {
     console.error(err);
-  } finally{
+  } finally {
     fs.writeFileSync('./data/error.log', JSON.stringify(errorLog, null, 2));
     console.log('All errors saved to error.log');
   }
